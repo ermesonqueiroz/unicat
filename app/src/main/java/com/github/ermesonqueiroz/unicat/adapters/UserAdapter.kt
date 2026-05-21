@@ -45,13 +45,13 @@ class UserAdapter(
 
         if (user.isActive) {
             holder.tvStatus.text = context.getString(R.string.status_active)
-            holder.tvStatus.setTextColor(context.resources.getColor(R.color.status_active, null))
+            holder.tvStatus.setTextColor(context.resources.getColor(R.color.md_theme_primary, null))
             holder.viewStatusDot.setBackgroundResource(R.drawable.bg_dot_active)
             holder.btnToggleStatus.text = context.getString(R.string.btn_deactivate)
             holder.btnToggleStatus.setBackgroundResource(R.drawable.bg_btn_yellow)
         } else {
             holder.tvStatus.text = context.getString(R.string.status_inactive)
-            holder.tvStatus.setTextColor(context.resources.getColor(R.color.status_inactive, null))
+            holder.tvStatus.setTextColor(context.resources.getColor(R.color.md_theme_secondary, null))
             holder.viewStatusDot.setBackgroundResource(R.drawable.bg_dot_inactive)
             holder.btnToggleStatus.text = context.getString(R.string.btn_activate)
             holder.btnToggleStatus.setBackgroundResource(R.drawable.bg_btn_green)

@@ -16,12 +16,12 @@ class NotificacoesActivity : AppCompatActivity() {
         val tabNaoLidas = findViewById<TextView>(R.id.tabNaoLidas)
 
         tabTodas?.setOnClickListener {
-            tabTodas.setTextColor(resources.getColor(R.color.primary, null))
-            tabNaoLidas?.setTextColor(resources.getColor(R.color.text_secondary, null))
+            tabTodas.setTextColor(resources.getColor(R.color.md_theme_primary, null))
+            tabNaoLidas?.setTextColor(resources.getColor(R.color.md_theme_secondary, null))
         }
         tabNaoLidas?.setOnClickListener {
-            tabNaoLidas.setTextColor(resources.getColor(R.color.primary, null))
-            tabTodas?.setTextColor(resources.getColor(R.color.text_secondary, null))
+            tabNaoLidas.setTextColor(resources.getColor(R.color.md_theme_primary, null))
+            tabTodas?.setTextColor(resources.getColor(R.color.md_theme_secondary, null))
         }
     }
 }

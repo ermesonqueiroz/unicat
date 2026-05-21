@@ -23,15 +23,15 @@ class UserProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        view.findViewById<android.widget.TextView>(R.id.btnNotificacoes)?.setOnClickListener {
+        view.findViewById<android.view.View>(R.id.btnNotificacoes)?.setOnClickListener {
             startActivity(Intent(requireActivity(), NotificacoesActivity::class.java))
         }
 
-        view.findViewById<android.widget.TextView>(R.id.btnEditar)?.setOnClickListener {
+        view.findViewById<android.view.View>(R.id.btnEditar)?.setOnClickListener {
             Toast.makeText(requireActivity(), "Editar perfil em breve", Toast.LENGTH_SHORT).show()
         }
 
-        view.findViewById<android.widget.TextView>(R.id.btnSair)?.setOnClickListener {
+        view.findViewById<android.view.View>(R.id.btnSair)?.setOnClickListener {
             val intent = Intent(requireActivity(), MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
