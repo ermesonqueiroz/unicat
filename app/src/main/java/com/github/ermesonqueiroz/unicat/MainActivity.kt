@@ -7,39 +7,31 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var auth: FirebaseAuth
+
+    private lateinit var etEmail: EditText
+    private lateinit var etSenha: EditText
+    private lateinit var btnEntrar: Button
+    private lateinit var tvEsqueceuSenha: TextView
+    private lateinit var tvCriarConta: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val etEmail = findViewById<EditText>(R.id.etEmail)
-        val etSenha = findViewById<EditText>(R.id.etSenha)
-        val btnEntrar = findViewById<Button>(R.id.btnEntrar)
-        val tvEsqueceuSenha = findViewById<TextView>(R.id.tvEsqueceuSenha)
-        val tvCriarConta = findViewById<TextView>(R.id.tvCriarConta)
+        auth = FirebaseAuth.getInstance()
+
+        etEmail = findViewById(R.id.etEmail)
+        etSenha = findViewById(R.id.etSenha)
+        btnEntrar = findViewById(R.id.btnEntrar)
+        tvEsqueceuSenha = findViewById(R.id.tvEsqueceuSenha)
+        tvCriarConta = findViewById(R.id.tvCriarConta)
 
         btnEntrar.setOnClickListener {
-            val email = etEmail.text.toString().trim()
-            val senha = etSenha.text.toString().trim()
-
-            if (email.isEmpty()) {
-                etEmail.error = "Informe seu e-mail"
-                return@setOnClickListener
-            }
-
-            if (senha.isEmpty()) {
-                etSenha.error = "Informe sua senha"
-                return@setOnClickListener
-            }
-
-            if (email == "admin@unifor.br" && senha == "admin123") {
-                startActivity(Intent(this, AdminHomeActivity::class.java))
-            } else if (email == "gatos@unifor.br" && senha == "123456") {
-                startActivity(Intent(this, UserActivity::class.java))
-            } else {
-                Toast.makeText(this, "Email ou senha incorretos", Toast.LENGTH_SHORT).show()
-            }
+            handleLogin()
         }
 
         tvEsqueceuSenha.setOnClickListener {
@@ -49,5 +41,56 @@ class MainActivity : AppCompatActivity() {
         tvCriarConta.setOnClickListener {
             startActivity(Intent(this, CriarContaActivity::class.java))
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        val currentUser = auth.currentUser
+
+        if (currentUser != null) {
+            navigateToUser()
+        }
+    }
+
+    private fun handleLogin() {
+        val email = etEmail.text.toString().trim()
+        val password = etSenha.text.toString().trim()
+
+        if (email.isEmpty()) {
+            etEmail.error = "Informe seu e-mail"
+            etEmail.requestFocus()
+            return
+        }
+
+        if (password.isEmpty()) {
+            etSenha.error = "Informe sua senha"
+            etSenha.requestFocus()
+            return
+        }
+
+        auth.signInWithEmailAndPassword(email, password)
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    // TODO: verify user role and redirect to correct screen
+                    navigateToUser()
+                    return@addOnCompleteListener
+                }
+
+                Toast.makeText(
+                    this,
+                    it.exception?.message ?: "Erro no login",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+    }
+
+    private fun userIsAdmin(uid: String) {
+        // TODO
+    }
+
+    private fun navigateToUser() {
+        startActivity(Intent(this, UserActivity::class.java))
+        finish()
     }
 }
