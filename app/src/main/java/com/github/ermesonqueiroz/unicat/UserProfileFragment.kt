@@ -43,25 +43,5 @@ class UserProfileFragment : Fragment() {
             startActivity(intent)
             requireActivity().finish()
         }
-
-        setupPostDeletion(view)
-    }
-
-    private fun setupPostDeletion(view: View) {
-        val postIds = listOf(R.id.post1, R.id.post2, R.id.post3, R.id.post4)
-        postIds.forEach { id ->
-            view.findViewById<View>(id)?.setOnLongClickListener {
-                androidx.appcompat.app.AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.confirm_delete_post_title)
-                    .setMessage(R.string.confirm_delete_post_message)
-                    .setPositiveButton(R.string.confirm_yes) { _, _ ->
-                        it.visibility = View.GONE
-                        Toast.makeText(requireActivity(), "Post excluído", Toast.LENGTH_SHORT).show()
-                    }
-                    .setNegativeButton(R.string.confirm_no, null)
-                    .show()
-                true
-            }
-        }
     }
 }
