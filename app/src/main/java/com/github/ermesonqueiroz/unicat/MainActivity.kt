@@ -3,8 +3,10 @@ package com.github.ermesonqueiroz.unicat
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +23,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnEntrar: Button
     private lateinit var tvEsqueceuSenha: TextView
     private lateinit var tvCriarConta: TextView
+    private lateinit var progressBar: ProgressBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         btnEntrar = findViewById(R.id.btnEntrar)
         tvEsqueceuSenha = findViewById(R.id.tvEsqueceuSenha)
         tvCriarConta = findViewById(R.id.tvCriarConta)
+        progressBar = findViewById(R.id.progressBar)
 
         btnEntrar.setOnClickListener {
             handleLogin()
@@ -74,6 +78,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        setLoading(true)
         auth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener {
                 if (it.isSuccessful) {
@@ -81,6 +86,7 @@ class MainActivity : AppCompatActivity() {
                     return@addOnCompleteListener
                 }
 
+                setLoading(false)
                 Toast.makeText(
                     this,
                     it.exception?.message ?: "Erro no login",
@@ -116,5 +122,17 @@ class MainActivity : AppCompatActivity() {
                 navigateToUser()
                 finish()
             }
+    }
+
+    private fun setLoading(loading: Boolean) {
+        if (loading) {
+            btnEntrar.isEnabled = false
+            btnEntrar.text = ""
+            progressBar.visibility = View.VISIBLE
+        } else {
+            btnEntrar.isEnabled = true
+            btnEntrar.text = "Entrar"
+            progressBar.visibility = View.GONE
+        }
     }
 }
