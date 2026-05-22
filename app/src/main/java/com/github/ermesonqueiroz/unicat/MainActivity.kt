@@ -2,15 +2,19 @@ package com.github.ermesonqueiroz.unicat
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.github.ermesonqueiroz.unicat.domain.UserRole
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
+    private lateinit var firestore: FirebaseFirestore
 
     private lateinit var etEmail: EditText
     private lateinit var etSenha: EditText
@@ -23,6 +27,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         auth = FirebaseAuth.getInstance()
+        firestore = FirebaseFirestore.getInstance()
 
         etEmail = findViewById(R.id.etEmail)
         etSenha = findViewById(R.id.etSenha)
@@ -49,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         val currentUser = auth.currentUser
 
         if (currentUser != null) {
-            navigateToUser()
+            navigateAuthenticatedUser(currentUser.uid)
         }
     }
 
@@ -72,8 +77,7 @@ class MainActivity : AppCompatActivity() {
         auth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener {
                 if (it.isSuccessful) {
-                    // TODO: verify user role and redirect to correct screen
-                    navigateToUser()
+                    navigateAuthenticatedUser(it.result.user!!.uid)
                     return@addOnCompleteListener
                 }
 
@@ -85,12 +89,32 @@ class MainActivity : AppCompatActivity() {
             }
     }
 
-    private fun userIsAdmin(uid: String) {
-        // TODO
-    }
-
     private fun navigateToUser() {
         startActivity(Intent(this, UserActivity::class.java))
         finish()
+    }
+
+    private fun navigateToAdmin() {
+        startActivity(Intent(this, AdminHomeActivity::class.java))
+        finish()
+    }
+
+    private fun navigateAuthenticatedUser(uid: String) {
+        firestore.collection("users")
+            .document(uid)
+            .get()
+            .addOnSuccessListener {
+                val userRole = UserRole.fromValue(it.getString("role")!!)!!
+                val isAdmin = userRole == UserRole.ADMIN
+
+                if (isAdmin) {
+                    navigateToAdmin()
+                    finish()
+                    return@addOnSuccessListener
+                }
+
+                navigateToUser()
+                finish()
+            }
     }
 }

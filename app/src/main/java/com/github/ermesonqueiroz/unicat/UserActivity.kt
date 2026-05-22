@@ -14,7 +14,6 @@ class UserActivity : AppCompatActivity() {
             replaceFragment(UserMap())
         }
 
-
         val nav = findViewById<BottomNavigationView>(R.id.bottomNavigationView);
         nav.setOnItemSelectedListener {
             when (it.itemId) {
