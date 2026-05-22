@@ -10,6 +10,9 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.github.ermesonqueiroz.unicat.domain.UserRole
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class CreateAccountActivity : AppCompatActivity() {
 
@@ -21,9 +24,16 @@ class CreateAccountActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var tvLogin: TextView
 
+    private lateinit var auth: FirebaseAuth
+    private lateinit var firestore: FirebaseFirestore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_account)
+
+        auth = FirebaseAuth.getInstance()
+        firestore = FirebaseFirestore.getInstance()
+
         initViews()
     }
 
@@ -36,13 +46,12 @@ class CreateAccountActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         tvLogin = findViewById(R.id.tvLogin)
 
-        btnRegister.setOnClickListener { validateAndRegister() }
+        btnRegister.setOnClickListener { handleRegister() }
 
-        // Back to login
         tvLogin.setOnClickListener { finish() }
     }
 
-    private fun validateAndRegister() {
+    private fun handleRegister() {
         val name = etName.text.toString().trim()
         val email = etEmail.text.toString().trim()
         val password = etPassword.text.toString().trim()
@@ -52,6 +61,7 @@ class CreateAccountActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.error_empty_fields), Toast.LENGTH_SHORT).show()
             return
         }
+
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.error = getString(R.string.error_invalid_email)
             etEmail.requestFocus()
@@ -72,14 +82,40 @@ class CreateAccountActivity : AppCompatActivity() {
         }
 
         setLoading(true)
-        // Simulation of registration (Actual registration logic should be implemented here)
-        Toast.makeText(this, getString(R.string.success_registration, name), Toast.LENGTH_LONG).show()
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val userId = auth.currentUser?.uid
+                    if (userId != null) {
+                        saveUserToFirestore(userId, name)
+                    } else {
+                        setLoading(false)
+                        Toast.makeText(this, "Erro ao obter ID do usuário", Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    setLoading(false)
+                    Toast.makeText(this, task.exception?.message ?: "Erro no cadastro", Toast.LENGTH_SHORT).show()
+                }
+            }
+    }
 
-        // After registration -> back to login
-        startActivity(Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        })
-        finish()
+    private fun saveUserToFirestore(uid: String, name: String) {
+        val userMap = hashMapOf(
+            "full_name" to name,
+            "role" to UserRole.CUSTOMER.role
+        )
+
+        firestore.collection("users")
+            .document(uid)
+            .set(userMap)
+            .addOnSuccessListener {
+                setLoading(false)
+
+                val intent = Intent(this, UserActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+                finish()
+            }
     }
 
     private fun setLoading(loading: Boolean) {
