@@ -33,7 +33,7 @@
         </activity>
 
         <activity
-            android:name=".CriarContaActivity"
+            android:name=".CreateAccountActivity"
             android:exported="false" />
 
         <activity

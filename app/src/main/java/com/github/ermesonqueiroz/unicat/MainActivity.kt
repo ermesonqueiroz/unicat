@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         tvCriarConta.setOnClickListener {
-            startActivity(Intent(this, CriarContaActivity::class.java))
+            startActivity(Intent(this, CreateAccountActivity::class.java))
         }
     }
 
