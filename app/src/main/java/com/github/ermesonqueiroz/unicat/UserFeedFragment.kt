@@ -2,6 +2,7 @@ package com.github.ermesonqueiroz.unicat
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -9,74 +10,87 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.github.ermesonqueiroz.unicat.domain.Post
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.StorageReference
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [UserFeedFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class UserFeedFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
+    private lateinit var firestore: FirebaseFirestore
+    private lateinit var storage: StorageReference
+
+    private lateinit var fabCreatePost: FloatingActionButton
+    private lateinit var rvFeed: RecyclerView
+    private lateinit var feedAdapter: FeedAdapter
+    private val postsList = mutableListOf<Post>()
+    private var postsListener: com.google.firebase.firestore.ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
+
+        firestore = FirebaseFirestore.getInstance()
+        storage = FirebaseStorage.getInstance().reference
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_user_feed, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val fabCreatePost = view.findViewById<FloatingActionButton>(R.id.fabCreatePost)
-        val rvFeed = view.findViewById<RecyclerView>(R.id.rvFeed)
+        fabCreatePost = view.findViewById(R.id.fabCreatePost)
+        rvFeed = view.findViewById(R.id.rvFeed)
+
+        feedAdapter = FeedAdapter(postsList)
+        rvFeed.adapter = feedAdapter
 
         fabCreatePost.setOnClickListener {
             startActivity(Intent(requireActivity(), UserCreatePost::class.java))
         }
 
-        val listaDePosts = listOf<Post>(
-            Post("Ana Souza", "Mingau tá todo fofo hoje!", 12, "#E8F0FB", "#E8F0FB"),
-            Post("Lucas Alves", "Tigrão relaxando no sol", 8, "#FEF3C7", "#FEF3C7"),
-            Post("Marina Costa", "Pretinha esperando a aula acabar 😂", 5, "#ECFDF5", "#1A1A2E")
-        )
-
-        val feedAdapter = FeedAdapter(listaDePosts)
-        rvFeed.adapter = feedAdapter
+        fetchPosts()
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment UserFeedFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            UserFeedFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        postsListener?.remove()
+    }
+
+    private fun fetchPosts() {
+        postsListener = firestore.collection("posts")
+            .addSnapshotListener { snapshots, e ->
+                if (e != null) {
+                    Log.w("UserFeedFragment", "Listen failed.", e)
+                    return@addSnapshotListener
+                }
+
+                if (snapshots != null) {
+                    postsList.clear()
+                    feedAdapter.notifyDataSetChanged()
+
+                    for (doc in snapshots) {
+                        val imagePath = doc.getString("photo_path")!!
+                        storage.child(imagePath).downloadUrl.addOnSuccessListener { uri ->
+                            firestore.collection("users")
+                                .document(doc.getString("user_id")!!)
+                                .get()
+                                .addOnSuccessListener { user ->
+                                    val post = Post(
+                                        username = user.getString("full_name") ?: "",
+                                        caption = doc.getString("message") ?: "",
+                                        likesCount = doc.getLong("likes_count")?.toInt() ?: 0,
+                                        avatarBgColor = "#E8F0FB",
+                                        postUrl = uri.toString()
+                                    )
+
+                                    postsList.add(post)
+                                    feedAdapter.notifyItemInserted(postsList.size - 1)
+                                }
+                        }
+                    }
                 }
             }
     }

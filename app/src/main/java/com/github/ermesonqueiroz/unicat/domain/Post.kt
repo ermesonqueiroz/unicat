@@ -5,5 +5,5 @@ data class Post(
     val caption: String,
     val likesCount: Int,
     val avatarBgColor: String,
-    val postBgColor: String
+    val postUrl: String
 )

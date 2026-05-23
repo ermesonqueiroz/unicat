@@ -7,9 +7,10 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.github.ermesonqueiroz.unicat.domain.Post
 
-class FeedAdapter(private val posts: List<Post>) : RecyclerView.Adapter<FeedAdapter.PostViewHolder>() {
+class FeedAdapter(private var posts: List<Post>) : RecyclerView.Adapter<FeedAdapter.PostViewHolder>() {
 
     class PostViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val imgAvatar: View = view.findViewById(R.id.imgAvatar)
@@ -31,8 +32,17 @@ class FeedAdapter(private val posts: List<Post>) : RecyclerView.Adapter<FeedAdap
         holder.tvCaption.text = post.caption
         holder.tvLikesCount.text = "${post.likesCount} curtidas"
 
-        holder.imgAvatar.setBackgroundColor(Color.parseColor(post.avatarBgColor))
-        holder.imgPost.setBackgroundColor(Color.parseColor(post.postBgColor))
+        try {
+            holder.imgAvatar.setBackgroundColor(Color.parseColor(post.avatarBgColor))
+        } catch (e: Exception) {
+            holder.imgAvatar.setBackgroundColor(Color.LTGRAY)
+        }
+
+        Glide.with(holder.itemView.context)
+            .load(post.postUrl)
+            .placeholder(R.drawable.kitty)
+            .error(R.drawable.kitty)
+            .into(holder.imgPost)
     }
 
     override fun getItemCount(): Int = posts.size
