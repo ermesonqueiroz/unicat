@@ -77,6 +77,9 @@
             android:name=".GestaoUsuariosActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AdminCatRegistrationActivity" />
+
     </application>
 
 </manifest>
