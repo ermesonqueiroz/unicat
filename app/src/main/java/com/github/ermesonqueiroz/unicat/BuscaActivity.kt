@@ -34,6 +34,23 @@ class BuscaActivity : AppCompatActivity() {
             tabGatos.setBackgroundColor(0xFFFFFFFF.toInt()); tabGatos.setTextColor(0xFF6B7280.toInt())
         }
 
+
+        val etBusca = findViewById<android.widget.EditText>(R.id.etBusca)
+        val itemMingau = findViewById<android.view.View>(R.id.itemMingau)
+        val itemPretinha = findViewById<android.view.View>(R.id.itemPretinha)
+        val itemTigrao = findViewById<android.view.View>(R.id.itemTigrao)
+
+        etBusca.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val busca = s.toString().lowercase()
+                itemMingau.visibility = if ("mingau".contains(busca)) android.view.View.VISIBLE else android.view.View.GONE
+                itemPretinha.visibility = if ("pretinha".contains(busca)) android.view.View.VISIBLE else android.view.View.GONE
+                itemTigrao.visibility = if ("tigrão".contains(busca)) android.view.View.VISIBLE else android.view.View.GONE
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
         // Resultados → PerfilGatoActivity
         val goToGato = Intent(this, PerfilGatoActivity::class.java)
         findViewById<android.view.View>(R.id.itemMingau).setOnClickListener   { startActivity(goToGato) }
