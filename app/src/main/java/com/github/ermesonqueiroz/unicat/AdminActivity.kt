@@ -21,9 +21,10 @@ class AdminActivity : AppCompatActivity() {
 
         nav = findViewById(R.id.bottomNavigationView);
         nav.setOnItemSelectedListener {
-//            when (it.itemId) {
-//                R.id.adminNavMap ->
-//            }
+            when (it.itemId) {
+                R.id.adminNavMap -> replaceFragment(AdminHomeFragment())
+                R.id.adminNavSearch -> replaceFragment(AdminCatListFragment())
+            }
 
             true
         }

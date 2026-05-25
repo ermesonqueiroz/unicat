@@ -47,9 +47,9 @@ class UserCatListFragment : Fragment() {
         val rvCats = view.findViewById<RecyclerView>(R.id.rvCats)
 
         val catList = listOf<Cat>(
-            Cat("Mingau", "📍 Bloco C", "🐱", "#E8F0FB"),
-            Cat("Pretinha", "📍 Biblioteca", "🐈", "#1A1A2E"),
-            Cat("Tigrão", "📍 Lagoa", "🦁", "#FEF3C7")
+            Cat("Mingau", "📍 Bloco C", "🐱", true),
+            Cat("Pretinha", "📍 Biblioteca", "🐈", true),
+            Cat("Tigrão", "📍 Lagoa", "🦁", true)
         )
 
         val catAdapter = CatAdapter(catList) { cat ->
