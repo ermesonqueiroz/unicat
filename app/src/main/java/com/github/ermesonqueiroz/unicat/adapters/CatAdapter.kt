@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.github.ermesonqueiroz.unicat.R
 import com.github.ermesonqueiroz.unicat.domain.Cat
+import androidx.core.graphics.toColorInt
 
 class CatAdapter(
     private val cats: List<Cat>,
@@ -29,12 +30,12 @@ class CatAdapter(
         val cat = cats[position]
 
         holder.tvCatName.text = cat.name
-        holder.tvCatLocation.text = cat.location
+        holder.tvCatLocation.text = cat.description
 
         if (holder.imgCatAvatar is TextView) {
-            holder.imgCatAvatar.text = cat.emoji
+            holder.imgCatAvatar.text = cat.description
         }
-        holder.imgCatAvatar.setBackgroundColor(Color.parseColor(cat.avatarBgColor))
+        holder.imgCatAvatar.setBackgroundColor("#ffffff".toColorInt())
 
         holder.itemView.setOnClickListener { onItemClick(cat) }
     }
