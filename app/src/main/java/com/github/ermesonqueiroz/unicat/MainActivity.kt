@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun navigateToAdmin() {
-        startActivity(Intent(this, AdminHomeActivity::class.java))
+        startActivity(Intent(this, AdminActivity::class.java))
         finish()
     }
 
