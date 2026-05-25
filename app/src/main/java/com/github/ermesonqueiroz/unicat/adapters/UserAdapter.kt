@@ -10,7 +10,7 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import com.github.ermesonqueiroz.unicat.R
-import com.github.ermesonqueiroz.unicat.User
+import com.github.ermesonqueiroz.unicat.domain.User
 
 class UserAdapter(
     private val context: Context,
