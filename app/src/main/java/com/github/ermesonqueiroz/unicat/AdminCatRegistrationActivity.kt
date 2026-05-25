@@ -18,6 +18,8 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
+import com.bumptech.glide.Glide
+import com.github.ermesonqueiroz.unicat.domain.Cat
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 
@@ -32,6 +34,7 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
     private lateinit var btnSave: MaterialButton
 
     private var imageBitmap: Bitmap? = null
+    private var catToEdit: Cat? = null
     private val firestore = FirebaseFirestore.getInstance()
     private val storage = FirebaseStorage.getInstance().reference
 
@@ -60,6 +63,28 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
         switchVaccinated = findViewById(R.id.switchVaccinated)
         btnSave = findViewById(R.id.btnSave)
 
+        catToEdit = intent.getSerializableExtra("cat") as? Cat
+
+        if (catToEdit != null) {
+            toolbar.title = "Editar Gato"
+            editName.setText(catToEdit!!.name)
+            editDescription.setText(catToEdit!!.description)
+            switchNeutered.isChecked = catToEdit!!.neutered
+            switchVaccinated.isChecked = catToEdit!!.vaccinated
+            btnSave.text = "Atualizar"
+
+            if (catToEdit!!.photo_path.isNotEmpty()) {
+                storage.child(catToEdit!!.photo_path).downloadUrl.addOnSuccessListener { uri ->
+                    Glide.with(this)
+                        .load(uri)
+                        .placeholder(R.drawable.kitty)
+                        .into(imgPreview)
+                    imgPreview.visibility = View.VISIBLE
+                    layoutPlaceholder.visibility = View.GONE
+                }
+            }
+        }
+
         toolbar.setNavigationOnClickListener { finish() }
 
         findViewById<MaterialCardView>(R.id.layoutPhoto).setOnClickListener {
@@ -75,18 +100,27 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
         val description = editDescription.text.toString().trim()
 
         if (name.isEmpty()) {
-            editName.error = "Enter the cat's name"
+            editName.error = "Digite o nome do gato"
             return
         }
 
-        if (imageBitmap == null) {
-            Toast.makeText(this, "Please add a photo", Toast.LENGTH_SHORT).show()
+        if (imageBitmap == null && catToEdit == null) {
+            Toast.makeText(this, "Por favor, adicione uma foto", Toast.LENGTH_SHORT).show()
             return
         }
 
         btnSave.isEnabled = false
-        btnSave.text = "Saving..."
+        btnSave.text = if (catToEdit != null) "Atualizando..." else "Salvando..."
 
+        if (imageBitmap != null) {
+            uploadImage(name, description)
+        } else {
+            // Updating without changing image
+            saveToFirestore(name, description, catToEdit!!.photo_path)
+        }
+    }
+
+    private fun uploadImage(name: String, description: String) {
         val fileName = "cats/${UUID.randomUUID()}.jpg"
         val imageRef = storage.child(fileName)
 
@@ -96,30 +130,48 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
 
         imageRef.putBytes(data)
             .addOnSuccessListener {
-                val cat = hashMapOf(
-                    "name" to name,
-                    "description" to description,
-                    "neutered" to switchNeutered.isChecked,
-                    "vaccinated" to switchVaccinated.isChecked,
-                    "photo_path" to fileName
-                )
-
-                firestore.collection("cats")
-                    .add(cat)
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Cat registered successfully!", Toast.LENGTH_SHORT).show()
-                        finish()
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(this, "Error saving cat: ${e.message}", Toast.LENGTH_SHORT).show()
-                        btnSave.isEnabled = true
-                        btnSave.text = "Save"
-                    }
+                saveToFirestore(name, description, fileName)
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "Error uploading image: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Erro ao enviar imagem: ${e.message}", Toast.LENGTH_SHORT).show()
                 btnSave.isEnabled = true
-                btnSave.text = "Save"
+                btnSave.text = if (catToEdit != null) "Atualizar" else "Salvar"
             }
+    }
+
+    private fun saveToFirestore(name: String, description: String, photoPath: String) {
+        val catMap = hashMapOf(
+            "name" to name,
+            "description" to description,
+            "neutered" to switchNeutered.isChecked,
+            "vaccinated" to switchVaccinated.isChecked,
+            "photo_path" to photoPath
+        )
+
+        if (catToEdit != null) {
+            firestore.collection("cats").document(catToEdit!!.id)
+                .set(catMap)
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Gato atualizado com sucesso!", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Erro ao atualizar gato: ${e.message}", Toast.LENGTH_SHORT).show()
+                    btnSave.isEnabled = true
+                    btnSave.text = "Atualizar"
+                }
+        } else {
+            firestore.collection("cats")
+                .add(catMap)
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Gato cadastrado com sucesso!", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Erro ao salvar gato: ${e.message}", Toast.LENGTH_SHORT).show()
+                    btnSave.isEnabled = true
+                    btnSave.text = "Salvar"
+                }
+        }
     }
 }

@@ -1,4 +1,4 @@
-package com.github.ermesonqueiroz.unicat
+package com.github.ermesonqueiroz.unicat.adapters
 
 import android.graphics.Color
 import android.view.LayoutInflater
@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.github.ermesonqueiroz.unicat.R
 import com.github.ermesonqueiroz.unicat.domain.Post
 
 class FeedAdapter(private var posts: List<Post>) : RecyclerView.Adapter<FeedAdapter.PostViewHolder>() {

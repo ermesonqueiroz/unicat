@@ -1,4 +1,4 @@
-package com.github.ermesonqueiroz.unicat
+package com.github.ermesonqueiroz.unicat.domain
 
 data class User(
     val id: Int,

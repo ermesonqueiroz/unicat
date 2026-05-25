@@ -35,10 +35,8 @@
                 android:useDefaultMargins="true">
 
                 <com.google.android.material.card.MaterialCardView
-                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"
-                    app:strokeColor="#E5E7EB"
                     app:strokeWidth="1dp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -86,10 +84,8 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"
-                    app:strokeColor="#E5E7EB"
                     app:strokeWidth="1dp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -137,10 +133,8 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"
-                    app:strokeColor="#E5E7EB"
                     app:strokeWidth="1dp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -188,10 +182,8 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"
-                    app:strokeColor="#E5E7EB"
                     app:strokeWidth="1dp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -304,19 +296,6 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnAtualizarMapa"
-                    app:cornerRadius="10dp"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/btn_action_bg"
-                    android:text="🗺️ Atualizar mapa"
-                    android:textAllCaps="false"
-                    android:textColor="@color/primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
             </LinearLayout>
 
         </LinearLayout>

@@ -9,7 +9,6 @@ class NotificacoesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_notificacoes)
-        NavigationUtils.setupBottomNavigation(this)
 
         // Abas — apenas alternam visual (sem tela separada)
         val tabTodas   = findViewById<TextView>(R.id.tabTodas)
