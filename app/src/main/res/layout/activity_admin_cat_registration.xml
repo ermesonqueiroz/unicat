@@ -67,7 +67,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Tap to add photo"
+                            android:text="Toque para adicionar foto"
                             android:textColor="?attr/colorPrimary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -87,7 +87,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:hint="Cat name"
+                android:hint="Nome"
                 app:boxBackgroundMode="outline"
                 app:boxCornerRadiusTopStart="8dp"
                 app:boxCornerRadiusBottomEnd="8dp"
@@ -105,7 +105,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:hint="Description / Personality"
+                android:hint="Descrição"
                 app:boxBackgroundMode="outline"
                 app:boxCornerRadiusTopStart="8dp"
                 app:boxCornerRadiusBottomEnd="8dp"
@@ -124,7 +124,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:hint="Predominant color"
+                android:hint="Cor"
                 app:boxBackgroundMode="outline"
                 app:boxCornerRadiusTopStart="8dp"
                 app:boxCornerRadiusBottomEnd="8dp"
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:checked="false"
-                android:text="Neutered"
+                android:text="Castrado"
                 android:textSize="14sp" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
@@ -153,7 +153,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:checked="false"
-                android:text="Vaccinated"
+                android:text="Vacinado"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -164,7 +164,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_margin="16dp"
-        android:text="Save"
+        android:text="Salvar"
         android:textSize="16sp"
         android:textStyle="bold"
         app:cornerRadius="12dp"
