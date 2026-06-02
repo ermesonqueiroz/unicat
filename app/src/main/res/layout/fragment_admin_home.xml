@@ -64,19 +64,21 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvTotalCats"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="12"
+                            android:text="0"
                             android:textColor="@color/text_primary"
                             android:textSize="22sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvNewCatsMonth"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="+2 este mês"
+                            android:text="+0 este mês"
                             android:textColor="@color/delta_positive"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -113,19 +115,21 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvTotalSponsors"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="47"
+                            android:text="0"
                             android:textColor="@color/text_primary"
                             android:textSize="22sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvNewSponsorsMonth"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="+8 este mês"
+                            android:text="+0 este mês"
                             android:textColor="@color/delta_positive"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -162,19 +166,21 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvTotalUsers"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="183"
+                            android:text="0"
                             android:textColor="@color/text_primary"
                             android:textSize="22sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvNewUsersMonth"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="+15 este mês"
+                            android:text="+0 este mês"
                             android:textColor="@color/delta_positive"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -211,19 +217,21 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvTotalPosts"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="94"
+                            android:text="0"
                             android:textColor="@color/text_primary"
                             android:textSize="22sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvNewPostsMonth"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="+22 este mês"
+                            android:text="+0 este mês"
                             android:textColor="@color/delta_positive"
                             android:textSize="11sp"
                             android:textStyle="bold" />

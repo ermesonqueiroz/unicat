@@ -140,7 +140,7 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
     }
 
     private fun saveToFirestore(name: String, description: String, photoPath: String) {
-        val catMap = hashMapOf(
+        val catMap = hashMapOf<String, Any>(
             "name" to name,
             "description" to description,
             "neutered" to switchNeutered.isChecked,
@@ -152,6 +152,9 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
             firestore.collection("cats").document(catToEdit!!.id)
                 .set(catMap)
                 .addOnSuccessListener {
+                    if (catToEdit != null) {
+                        notifySponsorsOfStatusUpdate(catToEdit!!, name)
+                    }
                     Toast.makeText(this, "Gato atualizado com sucesso!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
@@ -161,9 +164,11 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
                     btnSave.text = "Atualizar"
                 }
         } else {
+            catMap["created_at"] = com.google.firebase.Timestamp.now()
             firestore.collection("cats")
                 .add(catMap)
                 .addOnSuccessListener {
+                    notifyAllOfNewCat(name)
                     Toast.makeText(this, "Gato cadastrado com sucesso!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
@@ -173,5 +178,45 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
                     btnSave.text = "Salvar"
                 }
         }
+    }
+
+    private fun notifyAllOfNewCat(catName: String) {
+        firestore.collection("users").get().addOnSuccessListener { result ->
+            for (doc in result) {
+                val userId = doc.id
+                val notification = hashMapOf(
+                    "userId" to userId,
+                    "title" to "Novo gato!",
+                    "message" to "Um novo amiguinho foi cadastrado: $catName.",
+                    "type" to "new_cat",
+                    "timestamp" to com.google.firebase.Timestamp.now(),
+                    "read" to false,
+                    "icon" to "🐱"
+                )
+                firestore.collection("notifications").add(notification)
+            }
+        }
+    }
+
+    private fun notifySponsorsOfStatusUpdate(oldCat: Cat, newName: String) {
+        // Sponsors are users who posted about this cat
+        firestore.collection("posts")
+            .whereEqualTo("cat_id", oldCat.id)
+            .get()
+            .addOnSuccessListener { result ->
+                val userIds = result.mapNotNull { it.getString("user_id") }.distinct()
+                for (userId in userIds) {
+                    val notification = hashMapOf(
+                        "userId" to userId,
+                        "title" to "Atualização de saúde",
+                        "message" to "$newName recebeu uma atualização de saúde (castração/vacina).",
+                        "type" to "status_update",
+                        "timestamp" to com.google.firebase.Timestamp.now(),
+                        "read" to false,
+                        "icon" to "🐾"
+                    )
+                    firestore.collection("notifications").add(notification)
+                }
+            }
     }
 }

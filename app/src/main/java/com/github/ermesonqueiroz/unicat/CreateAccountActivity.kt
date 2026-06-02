@@ -102,7 +102,8 @@ class CreateAccountActivity : AppCompatActivity() {
     private fun saveUserToFirestore(uid: String, name: String) {
         val userMap = hashMapOf(
             "full_name" to name,
-            "role" to UserRole.CUSTOMER.role
+            "role" to UserRole.CUSTOMER.role,
+            "created_at" to com.google.firebase.Timestamp.now()
         )
 
         firestore.collection("users")
@@ -115,6 +116,12 @@ class CreateAccountActivity : AppCompatActivity() {
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
                 finish()
+            }
+            .addOnFailureListener { e ->
+                setLoading(false)
+                Toast.makeText(this, "Erro ao criar perfil no banco: ${e.message}", Toast.LENGTH_LONG).show()
+                // Sign out if document creation fails so they aren't stuck in a broken state
+                auth.signOut()
             }
     }
 

@@ -12,12 +12,9 @@ import com.github.ermesonqueiroz.unicat.adapters.FeedAdapter
 import com.github.ermesonqueiroz.unicat.domain.Post
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
-import com.google.firebase.storage.StorageReference
 
 class UserFeedFragment : Fragment() {
     private lateinit var firestore: FirebaseFirestore
-    private lateinit var storage: StorageReference
 
     private lateinit var fabCreatePost: FloatingActionButton
     private lateinit var rvFeed: RecyclerView
@@ -27,9 +24,7 @@ class UserFeedFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         firestore = FirebaseFirestore.getInstance()
-        storage = FirebaseStorage.getInstance().reference
     }
 
     override fun onCreateView(
@@ -62,6 +57,7 @@ class UserFeedFragment : Fragment() {
 
     private fun fetchPosts() {
         postsListener = firestore.collection("posts")
+            .orderBy("timestamp", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, e ->
                 if (e != null) {
                     Log.w("UserFeedFragment", "Listen failed.", e)
@@ -70,28 +66,12 @@ class UserFeedFragment : Fragment() {
 
                 if (snapshots != null) {
                     postsList.clear()
-                    feedAdapter.notifyDataSetChanged()
-
                     for (doc in snapshots) {
-                        val imagePath = doc.getString("photo_path")!!
-                        storage.child(imagePath).downloadUrl.addOnSuccessListener { uri ->
-                            firestore.collection("users")
-                                .document(doc.getString("user_id")!!)
-                                .get()
-                                .addOnSuccessListener { user ->
-                                    val post = Post(
-                                        username = user.getString("full_name") ?: "",
-                                        caption = doc.getString("message") ?: "",
-                                        likesCount = doc.getLong("likes_count")?.toInt() ?: 0,
-                                        avatarBgColor = "#E8F0FB",
-                                        postUrl = uri.toString()
-                                    )
-
-                                    postsList.add(post)
-                                    feedAdapter.notifyItemInserted(postsList.size - 1)
-                                }
-                        }
+                        val post = doc.toObject(Post::class.java)
+                        post.id = doc.id
+                        postsList.add(post)
                     }
+                    feedAdapter.updateList(postsList)
                 }
             }
     }

@@ -8,5 +8,7 @@ data class Cat(
     val description: String = "",
     val neutered: Boolean = false,
     val vaccinated: Boolean = false,
-    val photo_path: String = ""
+    val photo_path: String = "",
+    val last_lat: Double? = null,
+    val last_lng: Double? = null
 ) : Serializable
