@@ -1,24 +1,32 @@
 package com.github.ermesonqueiroz.unicat.adapters
 
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.github.ermesonqueiroz.unicat.R
 import com.github.ermesonqueiroz.unicat.domain.Cat
-import androidx.core.graphics.toColorInt
+import com.google.firebase.storage.FirebaseStorage
 
 class CatAdapter(
-    private val cats: List<Cat>,
+    private var cats: List<Cat>,
     private val onItemClick: (Cat) -> Unit
 ) : RecyclerView.Adapter<CatAdapter.CatViewHolder>() {
 
+    private val storage = FirebaseStorage.getInstance().reference
+
+    fun updateList(newList: List<Cat>) {
+        cats = newList
+        notifyDataSetChanged()
+    }
+
     class CatViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val imgCatAvatar: View = view.findViewById(R.id.imgCatAvatar)
+        val imgCat: ImageView = view.findViewById(R.id.imgCatAvatar)
         val tvCatName: TextView = view.findViewById(R.id.tvCatName)
-        val tvCatLocation: TextView = view.findViewById(R.id.tvCatLocation)
+        val tvCatDescription: TextView = view.findViewById(R.id.tvCatDescription)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CatViewHolder {
@@ -30,12 +38,21 @@ class CatAdapter(
         val cat = cats[position]
 
         holder.tvCatName.text = cat.name
-        holder.tvCatLocation.text = cat.description
+        holder.tvCatDescription.text = cat.description
 
-        if (holder.imgCatAvatar is TextView) {
-            holder.imgCatAvatar.text = cat.description
+        if (cat.photo_path.isNotEmpty()) {
+            storage.child(cat.photo_path).downloadUrl.addOnSuccessListener { uri ->
+                Glide.with(holder.itemView.context)
+                    .load(uri)
+                    .placeholder(R.drawable.kitty)
+                    .error(R.drawable.kitty)
+                    .into(holder.imgCat)
+            }.addOnFailureListener {
+                holder.imgCat.setImageResource(R.drawable.kitty)
+            }
+        } else {
+            holder.imgCat.setImageResource(R.drawable.kitty)
         }
-        holder.imgCatAvatar.setBackgroundColor("#ffffff".toColorInt())
 
         holder.itemView.setOnClickListener { onItemClick(cat) }
     }
