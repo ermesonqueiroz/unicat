@@ -41,7 +41,7 @@ class UserAdapter(
     private fun bindUser(holder: ViewHolder, user: User, position: Int) {
         holder.tvName.text = user.name
 
-        val affiliateLabel = if (user.affiliatesCount == 1) "1 afiliado" else "${user.affiliatesCount} afiliados"
+        val affiliateLabel = if (user.affiliatesCount == 1) "0 afiliado" else "${user.affiliatesCount} afiliados"
 
         if (user.isActive) {
             holder.tvStatus.text = context.getString(R.string.status_active)
