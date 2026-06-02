@@ -1,91 +1,91 @@
 package com.github.ermesonqueiroz.unicat.adapters
 
 import android.app.AlertDialog
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.recyclerview.widget.RecyclerView
 import com.github.ermesonqueiroz.unicat.R
 import com.github.ermesonqueiroz.unicat.domain.User
+import com.google.firebase.firestore.FirebaseFirestore
 
 class UserAdapter(
-    private val context: Context,
-    private val users: MutableList<User>
-) : BaseAdapter() {
+    private var users: MutableList<User>
+) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
 
-    override fun getCount(): Int = users.size
-    override fun getItem(position: Int): User = users[position]
-    override fun getItemId(position: Int): Long = users[position].id.toLong()
+    private val db = FirebaseFirestore.getInstance()
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-        val holder: ViewHolder
-        val view: View
-
-        if (convertView == null) {
-            view = LayoutInflater.from(context).inflate(R.layout.item_user, parent, false)
-            holder = ViewHolder(view)
-            view.tag = holder
-        } else {
-            view = convertView
-            holder = view.tag as ViewHolder
-        }
-
-        bindUser(holder, users[position], position)
-        return view
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_user, parent, false)
+        return UserViewHolder(view)
     }
 
-    private fun bindUser(holder: ViewHolder, user: User, position: Int) {
-        holder.tvName.text = user.name
+    override fun onBindViewHolder(holder: UserViewHolder, position: Int) {
+        val user = users[position]
+        val context = holder.itemView.context
 
-        val affiliateLabel = if (user.affiliatesCount == 1) "0 afiliado" else "${user.affiliatesCount} afiliados"
+        holder.tvName.text = user.full_name
 
-        if (user.isActive) {
-            holder.tvStatus.text = context.getString(R.string.status_active)
-            holder.tvStatus.setTextColor(context.resources.getColor(R.color.md_theme_primary, null))
-            holder.viewStatusDot.setBackgroundResource(R.drawable.bg_dot_active)
-            holder.btnToggleStatus.text = context.getString(R.string.btn_deactivate)
-            holder.btnToggleStatus.setBackgroundResource(R.drawable.bg_btn_yellow)
+        if (user.is_active) {
+            holder.tvStatus.text = "Status: Ativo"
+            holder.btnToggleStatus.text = "Desativar"
         } else {
-            holder.tvStatus.text = context.getString(R.string.status_inactive)
-            holder.tvStatus.setTextColor(context.resources.getColor(R.color.md_theme_secondary, null))
-            holder.viewStatusDot.setBackgroundResource(R.drawable.bg_dot_inactive)
-            holder.btnToggleStatus.text = context.getString(R.string.btn_activate)
-            holder.btnToggleStatus.setBackgroundResource(R.drawable.bg_btn_green)
+            holder.tvStatus.text = "Status: Inativo"
+            holder.btnToggleStatus.text = "Ativar"
         }
 
-        holder.tvAffiliates.text = affiliateLabel
-
         holder.btnToggleStatus.setOnClickListener {
-            user.isActive = !user.isActive
-            notifyDataSetChanged()
-            val msg = if (user.isActive) "Usuário ativado" else "Usuário desativado"
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            val newState = !user.is_active
+            db.collection("users").document(user.id)
+                .update("is_active", newState)
+                .addOnSuccessListener {
+                    user.is_active = newState
+                    notifyItemChanged(position)
+                    val msg = if (newState) "Usuário ativado" else "Usuário desativado"
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                }
+                .addOnFailureListener {
+                    Toast.makeText(context, "Erro ao atualizar status", Toast.LENGTH_SHORT).show()
+                }
         }
 
         holder.btnDelete.setOnClickListener {
             AlertDialog.Builder(context)
-                .setTitle(R.string.confirm_delete_title)
-                .setMessage(R.string.confirm_delete_message)
-                .setPositiveButton(R.string.confirm_yes) { _, _ ->
-                    users.removeAt(position)
-                    notifyDataSetChanged()
-                    Toast.makeText(context, "Usuário excluído", Toast.LENGTH_SHORT).show()
+                .setTitle("Confirmar exclusão")
+                .setMessage("Deseja realmente excluir este usuário? Esta ação não pode ser desfeita.")
+                .setPositiveButton("Sim") { _, _ ->
+                    db.collection("users").document(user.id)
+                        .delete()
+                        .addOnSuccessListener {
+                            users.removeAt(position)
+                            notifyItemRemoved(position)
+                            notifyItemRangeChanged(position, users.size)
+                            Toast.makeText(context, "Usuário excluído", Toast.LENGTH_SHORT).show()
+                        }
+                        .addOnFailureListener {
+                            Toast.makeText(context, "Erro ao excluir usuário", Toast.LENGTH_SHORT).show()
+                        }
                 }
-                .setNegativeButton(R.string.confirm_no, null)
+                .setNegativeButton("Não", null)
                 .show()
         }
     }
 
-    inner class ViewHolder(view: View) {
+    override fun getItemCount(): Int = users.size
+
+    fun updateList(newList: List<User>) {
+        users = newList.toMutableList()
+        notifyDataSetChanged()
+    }
+
+    class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvName: TextView = view.findViewById(R.id.tvName)
         val tvStatus: TextView = view.findViewById(R.id.tvStatus)
-        val tvAffiliates: TextView = view.findViewById(R.id.tvAffiliates)
-        val viewStatusDot: View = view.findViewById(R.id.viewStatusDot)
         val btnToggleStatus: Button = view.findViewById(R.id.btnToggleStatus)
-        val btnDelete: Button = view.findViewById(R.id.btnDelete)
+        val btnDelete: ImageButton = view.findViewById(R.id.btnDelete)
     }
 }

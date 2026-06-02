@@ -164,4 +164,7 @@
     <color name="alert_border">#FBC02D</color>
     <color name="alert_text">#F57F17</color>
     <color name="btn_action_bg">@color/md_theme_primaryContainer</color>
+    <color name="warning">#FBC02D</color>
+    <color name="error">@color/md_theme_error</color>
+    <color name="success">#4CAF50</color>
 </resources>

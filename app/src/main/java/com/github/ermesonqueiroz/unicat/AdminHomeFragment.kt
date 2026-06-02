@@ -40,6 +40,11 @@ class AdminHomeFragment : Fragment() {
         view.findViewById<Button>(R.id.btnCreateCat).setOnClickListener {
             startActivity(Intent(requireActivity(), AdminCatRegistrationActivity::class.java))
         }
+
+        view.findViewById<Button>(R.id.btnVerUsuarios).setOnClickListener {
+            val nav = requireActivity().findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigationView)
+            nav.selectedItemId = R.id.adminNavFeed
+        }
     }
 
     private fun initViews(view: View) {
