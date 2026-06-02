@@ -25,6 +25,7 @@ class AdminActivity : AppCompatActivity() {
                 R.id.adminNavMap -> replaceFragment(AdminHomeFragment())
                 R.id.adminNavSearch -> replaceFragment(AdminCatListFragment())
                 R.id.adminNavFeed -> replaceFragment(AdminUserModerationFragment())
+                R.id.adminNavProfile -> replaceFragment(AdminFeedFragment())
             }
 
             true

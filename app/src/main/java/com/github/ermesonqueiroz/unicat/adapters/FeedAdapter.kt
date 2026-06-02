@@ -10,8 +10,20 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.github.ermesonqueiroz.unicat.R
 import com.github.ermesonqueiroz.unicat.domain.Post
+import com.google.firebase.storage.FirebaseStorage
 
-class FeedAdapter(private var posts: List<Post>) : RecyclerView.Adapter<FeedAdapter.PostViewHolder>() {
+class FeedAdapter(
+    private var posts: List<Post>,
+    private val isAdmin: Boolean = false,
+    private val onDeleteClick: ((Post) -> Unit)? = null
+) : RecyclerView.Adapter<FeedAdapter.PostViewHolder>() {
+
+    private val storage = FirebaseStorage.getInstance().reference
+
+    fun updateList(newList: List<Post>) {
+        posts = newList
+        notifyDataSetChanged()
+    }
 
     class PostViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val imgAvatar: View = view.findViewById(R.id.imgAvatar)
@@ -19,31 +31,60 @@ class FeedAdapter(private var posts: List<Post>) : RecyclerView.Adapter<FeedAdap
         val tvCaption: TextView = view.findViewById(R.id.tvCaption)
         val imgPost: ImageView = view.findViewById(R.id.imgPost)
         val tvLikesCount: TextView = view.findViewById(R.id.tvLikesCount)
+        val btnDelete: View? = view.findViewById(R.id.btnDeletePost)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_post, parent, false)
+        val layout = if (isAdmin) R.layout.item_post_admin else R.layout.item_post
+        val view = LayoutInflater.from(parent.context).inflate(layout, parent, false)
         return PostViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = posts[position]
+        val context = holder.itemView.context
+        val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
 
-        holder.tvUsername.text = post.username
-        holder.tvCaption.text = post.caption
-        holder.tvLikesCount.text = "${post.likesCount} curtidas"
+        // Fallback initial name
+        holder.tvUsername.text = post.username.ifEmpty { "Usuário" }
+        
+        // Fetch real name from users collection for accuracy
+        if (post.user_id.isNotEmpty()) {
+            db.collection("users").document(post.user_id).get()
+                .addOnSuccessListener { document ->
+                    val fullName = document.getString("full_name")
+                    if (!fullName.isNullOrEmpty()) {
+                        holder.tvUsername.text = fullName
+                    }
+                }
+        }
+
+        holder.tvCaption.text = post.message
+        holder.tvLikesCount.text = "${post.likes_count} curtidas"
 
         try {
-            holder.imgAvatar.setBackgroundColor(Color.parseColor(post.avatarBgColor))
+            holder.imgAvatar.setBackgroundColor(Color.parseColor(post.avatar_bg_color))
         } catch (e: Exception) {
             holder.imgAvatar.setBackgroundColor(Color.LTGRAY)
         }
 
-        Glide.with(holder.itemView.context)
-            .load(post.postUrl)
-            .placeholder(R.drawable.kitty)
-            .error(R.drawable.kitty)
-            .into(holder.imgPost)
+        if (post.photo_path.isNotEmpty()) {
+            storage.child(post.photo_path).downloadUrl.addOnSuccessListener { uri ->
+                Glide.with(holder.itemView.context)
+                    .load(uri)
+                    .placeholder(R.drawable.kitty)
+                    .error(R.drawable.kitty)
+                    .into(holder.imgPost)
+            }
+        } else {
+            holder.imgPost.setImageResource(R.drawable.kitty)
+        }
+
+        if (isAdmin) {
+            holder.btnDelete?.setOnClickListener {
+                onDeleteClick?.invoke(post)
+            }
+        }
     }
 
     override fun getItemCount(): Int = posts.size

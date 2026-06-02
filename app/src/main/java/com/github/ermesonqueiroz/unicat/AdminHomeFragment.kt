@@ -45,6 +45,11 @@ class AdminHomeFragment : Fragment() {
             val nav = requireActivity().findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigationView)
             nav.selectedItemId = R.id.adminNavFeed
         }
+
+        view.findViewById<Button>(R.id.btnModerarFeed).setOnClickListener {
+            val nav = requireActivity().findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigationView)
+            nav.selectedItemId = R.id.adminNavProfile
+        }
     }
 
     private fun initViews(view: View) {
