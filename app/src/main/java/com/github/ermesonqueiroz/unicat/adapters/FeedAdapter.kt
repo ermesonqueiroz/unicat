@@ -31,6 +31,7 @@ class FeedAdapter(
         val tvCaption: TextView = view.findViewById(R.id.tvCaption)
         val imgPost: ImageView = view.findViewById(R.id.imgPost)
         val tvLikesCount: TextView = view.findViewById(R.id.tvLikesCount)
+        val btnLike: View = view.findViewById(R.id.btnLike)
         val btnDelete: View? = view.findViewById(R.id.btnDeletePost)
     }
 
@@ -44,6 +45,7 @@ class FeedAdapter(
         val post = posts[position]
         val context = holder.itemView.context
         val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
 
         // Fallback initial name
         holder.tvUsername.text = post.username.ifEmpty { "Usuário" }
@@ -61,6 +63,31 @@ class FeedAdapter(
 
         holder.tvCaption.text = post.message
         holder.tvLikesCount.text = "${post.likes_count} curtidas"
+
+        holder.btnLike.setOnClickListener {
+            val newLikes = post.likes_count + 1
+            db.collection("posts").document(post.id)
+                .update("likes_count", newLikes)
+                .addOnSuccessListener {
+                    post.likes_count = newLikes
+                    notifyItemChanged(position)
+                    
+                    // Notify author
+                    if (post.user_id.isNotEmpty() && post.user_id != auth.currentUser?.uid) {
+                        val currentUserName = auth.currentUser?.displayName ?: "Alguém"
+                        val notification = hashMapOf(
+                            "userId" to post.user_id,
+                            "title" to "Nova curtida!",
+                            "message" to "$currentUserName curtiu seu post.",
+                            "type" to "like",
+                            "timestamp" to com.google.firebase.Timestamp.now(),
+                            "read" to false,
+                            "icon" to "❤️"
+                        )
+                        db.collection("notifications").add(notification)
+                    }
+                }
+        }
 
         try {
             holder.imgAvatar.setBackgroundColor(Color.parseColor(post.avatar_bg_color))

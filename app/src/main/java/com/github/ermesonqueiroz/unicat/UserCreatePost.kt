@@ -230,6 +230,7 @@ class UserCreatePost : AppCompatActivity() {
                     .add(post)
                     .addOnSuccessListener {
                         updateCatLocation(catId, lat, lng)
+                        handleSponsorshipNotifications(catId, userId)
                     }
                     .addOnFailureListener { e ->
                         Toast.makeText(this, "Erro ao salvar post: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -242,6 +243,63 @@ class UserCreatePost : AppCompatActivity() {
                 btnPublish.isEnabled = true
                 btnPublish.text = "Publicar"
             }
+    }
+
+    private fun handleSponsorshipNotifications(catId: String, currentUserId: String) {
+        firestore.collection("cats").document(catId).get().addOnSuccessListener { catDoc ->
+            val catName = catDoc.getString("name") ?: "Gato"
+
+            // Check if user is becoming a sponsor (first post for this cat)
+            firestore.collection("posts")
+                .whereEqualTo("cat_id", catId)
+                .whereEqualTo("user_id", currentUserId)
+                .get()
+                .addOnSuccessListener { result ->
+                    if (result.size() <= 1) { // This is the post we just added, or the first one
+                        sendNotification(
+                            currentUserId,
+                            "Novo afilhado!",
+                            "Você se tornou padrinho de $catName. Obrigado por cuidar!",
+                            "sponsorship",
+                            "🎉"
+                        )
+                    }
+                }
+
+            // Notify other sponsors
+            firestore.collection("posts")
+                .whereEqualTo("cat_id", catId)
+                .get()
+                .addOnSuccessListener { result ->
+                    val otherSponsors = result.mapNotNull { it.getString("user_id") }
+                        .filter { it != currentUserId }
+                        .distinct()
+
+                    val userName = auth.currentUser?.displayName ?: "Alguém"
+                    for (sponsorId in otherSponsors) {
+                        sendNotification(
+                            sponsorId,
+                            "Novidades do seu afilhado!",
+                            "$userName fez um post com $catName, seu afilhado.",
+                            "sponsorship_update",
+                            "🐱"
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun sendNotification(userId: String, title: String, message: String, type: String, icon: String) {
+        val notification = hashMapOf(
+            "userId" to userId,
+            "title" to title,
+            "message" to message,
+            "type" to type,
+            "timestamp" to com.google.firebase.Timestamp.now(),
+            "read" to false,
+            "icon" to icon
+        )
+        firestore.collection("notifications").add(notification)
     }
 
     private fun updateCatLocation(catId: String, lat: Double, lng: Double) {

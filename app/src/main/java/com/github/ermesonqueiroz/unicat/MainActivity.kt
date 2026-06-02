@@ -109,18 +109,29 @@ class MainActivity : AppCompatActivity() {
         firestore.collection("users")
             .document(uid)
             .get()
-            .addOnSuccessListener {
-                val userRole = UserRole.fromValue(it.getString("role")!!)!!
+            .addOnSuccessListener { document ->
+                // If document doesn't exist, we don't block the user.
+                // We default to CUSTOMER role so they can at least use the app.
+                val roleString = document.getString("role")
+                val userRole = if (roleString != null) {
+                    UserRole.fromValue(roleString) ?: UserRole.CUSTOMER
+                } else {
+                    UserRole.CUSTOMER
+                }
+                
                 val isAdmin = userRole == UserRole.ADMIN
 
                 if (isAdmin) {
                     navigateToAdmin()
-                    finish()
-                    return@addOnSuccessListener
+                } else {
+                    navigateToUser()
                 }
-
+            }
+            .addOnFailureListener { e ->
+                // Even if Firestore fails (network/permissions), we still try to let the user in
+                // as a standard CUSTOMER instead of crashing or blocking.
+                Log.e("MainActivity", "Firestore error: ${e.message}")
                 navigateToUser()
-                finish()
             }
     }
 

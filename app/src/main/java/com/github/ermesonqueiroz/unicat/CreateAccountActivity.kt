@@ -117,6 +117,12 @@ class CreateAccountActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             }
+            .addOnFailureListener { e ->
+                setLoading(false)
+                Toast.makeText(this, "Erro ao criar perfil no banco: ${e.message}", Toast.LENGTH_LONG).show()
+                // Sign out if document creation fails so they aren't stuck in a broken state
+                auth.signOut()
+            }
     }
 
     private fun setLoading(loading: Boolean) {
