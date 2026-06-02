@@ -57,6 +57,7 @@ class UserFeedFragment : Fragment() {
 
     private fun fetchPosts() {
         postsListener = firestore.collection("posts")
+            .orderBy("timestamp", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, e ->
                 if (e != null) {
                     Log.w("UserFeedFragment", "Listen failed.", e)

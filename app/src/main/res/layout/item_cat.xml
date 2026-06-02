@@ -63,7 +63,7 @@
             android:id="@+id/imgArrowIndicator"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/abc_ic_go_search_api_material"
+            android:src="@drawable/search_24"
             android:contentDescription="Ver detalhes"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
