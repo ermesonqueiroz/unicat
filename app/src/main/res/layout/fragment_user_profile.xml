@@ -40,11 +40,21 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <ImageView
-                android:id="@+id/profileImage"
+            <FrameLayout
                 android:layout_width="80dp"
                 android:layout_height="80dp"
-                android:src="@drawable/ic_avatar_default" />
+                android:background="@drawable/bg_avatar">
+
+                <TextView
+                    android:id="@+id/tvInitials"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:textColor="@color/md_theme_primary"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    tools:text="AS" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/userName"
