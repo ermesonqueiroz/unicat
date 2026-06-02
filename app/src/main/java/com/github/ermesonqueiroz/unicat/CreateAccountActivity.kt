@@ -102,7 +102,8 @@ class CreateAccountActivity : AppCompatActivity() {
     private fun saveUserToFirestore(uid: String, name: String) {
         val userMap = hashMapOf(
             "full_name" to name,
-            "role" to UserRole.CUSTOMER.role
+            "role" to UserRole.CUSTOMER.role,
+            "created_at" to com.google.firebase.Timestamp.now()
         )
 
         firestore.collection("users")

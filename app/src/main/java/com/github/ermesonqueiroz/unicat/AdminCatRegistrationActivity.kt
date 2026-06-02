@@ -140,7 +140,7 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
     }
 
     private fun saveToFirestore(name: String, description: String, photoPath: String) {
-        val catMap = hashMapOf(
+        val catMap = hashMapOf<String, Any>(
             "name" to name,
             "description" to description,
             "neutered" to switchNeutered.isChecked,
@@ -161,6 +161,7 @@ class AdminCatRegistrationActivity : AppCompatActivity() {
                     btnSave.text = "Atualizar"
                 }
         } else {
+            catMap["created_at"] = com.google.firebase.Timestamp.now()
             firestore.collection("cats")
                 .add(catMap)
                 .addOnSuccessListener {
